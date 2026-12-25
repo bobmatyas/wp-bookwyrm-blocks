@@ -1,10 +1,10 @@
 === Blocks for BookWyrm ===
 Contributors: lastsplash
 Tags: blocks, books, bookwyrm
-Requires at least: 7.0
+Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable Tag: 1.0.9
+Stable Tag: 1.1
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,10 +65,16 @@ directory take precedence. For example, `/assets/screenshot-1.png` would win ove
 
 == Changelog ==
 
-= 1.0.9 =
+= 1.1 =
+* Requires WordPress 7.1.
 * Add the BookWyrm - Display Shelf block for default and custom shelves.
 * Keep the earlier Recently Read and Currently Reading blocks working for existing pages.
 * Store BookWyrm cover images locally in the WordPress uploads directory.
+* Display book titles as they come from BookWyrm, without capitalizing them.
+* Use the theme Medium font size for book titles and Small for authors.
+* Remove the fixed line height from book titles so they follow the theme.
+* Display book titles upright, using the theme semi-bold weight with a fallback.
+* Show a distinct message when a shelf is not publicly available.
 
 = 1.0.8 =
 * Tested up to WordPress 7.2.
