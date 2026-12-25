@@ -175,7 +175,7 @@ function blocks_for_bookwyrm_resolve_shelf_request( $attributes, $forced_shelf =
  * Fetch a BookWyrm shelf JSON payload.
  *
  * @param string $url Shelf JSON URL.
- * @return array|false Decoded shelf data, or false on failure.
+ * @return array{status:string,data?:array} Fetch result with status ok, unavailable, or error.
  */
 function blocks_for_bookwyrm_fetch_shelf( $url ) {
 	$response = wp_remote_get(
@@ -189,16 +189,28 @@ function blocks_for_bookwyrm_fetch_shelf( $url ) {
 		)
 	);
 
-	if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
-		return false;
+	if ( is_wp_error( $response ) ) {
+		return array( 'status' => 'error' );
+	}
+
+	$code = (int) wp_remote_retrieve_response_code( $response );
+	if ( 404 === $code ) {
+		return array( 'status' => 'unavailable' );
+	}
+
+	if ( 200 !== $code ) {
+		return array( 'status' => 'error' );
 	}
 
 	$data = json_decode( wp_remote_retrieve_body( $response ), true );
 	if ( ! isset( $data['orderedItems'] ) || ! is_array( $data['orderedItems'] ) ) {
-		return false;
+		return array( 'status' => 'error' );
 	}
 
-	return $data;
+	return array(
+		'status' => 'ok',
+		'data'   => $data,
+	);
 }
 
 /**
@@ -268,12 +280,28 @@ function blocks_for_bookwyrm_get_book_author_label( $book ) {
 }
 
 /**
+ * Render a shared shelf status message.
+ *
+ * @param string $message Message text.
+ */
+function blocks_for_bookwyrm_render_shelf_message( $message ) {
+	echo '<div ' . wp_kses_data( get_block_wrapper_attributes() ) . '>';
+	echo '<p style="font-weight: bold;">' . esc_html( $message ) . '</p>';
+	echo '</div>';
+}
+
+/**
  * Render the shared feed error markup.
  */
 function blocks_for_bookwyrm_render_feed_error() {
-	echo '<div ' . wp_kses_data( get_block_wrapper_attributes() ) . '>';
-	echo '<p style="font-weight: bold;">⚠️ Sorry, there has been an error fetching the feed.</p>';
-	echo '</div>';
+	blocks_for_bookwyrm_render_shelf_message( '⚠️ Sorry, there has been an error fetching the feed.' );
+}
+
+/**
+ * Render the unavailable shelf markup.
+ */
+function blocks_for_bookwyrm_render_shelf_unavailable() {
+	blocks_for_bookwyrm_render_shelf_message( 'This shelf is not publicly available.' );
 }
 
 /**
@@ -289,11 +317,17 @@ function blocks_for_bookwyrm_render_shelf_block( $attributes, $forced_shelf = ''
 		return;
 	}
 
-	$data = blocks_for_bookwyrm_fetch_shelf( $request['url'] );
-	if ( ! $data ) {
+	$result = blocks_for_bookwyrm_fetch_shelf( $request['url'] );
+	if ( 'unavailable' === $result['status'] ) {
+		blocks_for_bookwyrm_render_shelf_unavailable();
+		return;
+	}
+	if ( 'ok' !== $result['status'] || empty( $result['data'] ) ) {
 		blocks_for_bookwyrm_render_feed_error();
 		return;
 	}
+
+	$data = $result['data'];
 
 	$placeholder_type = isset( $attributes['placeholderType'] ) ? $attributes['placeholderType'] : 'svg';
 	$default_cover    = blocks_for_bookwyrm_get_default_book_cover( $placeholder_type );

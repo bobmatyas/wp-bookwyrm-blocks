@@ -124,9 +124,16 @@ If you see "⚠️ Sorry, there has been an error fetching the feed" on your pub
 
 1. **Check your username**: Make sure you entered your BookWyrm username correctly (without the @ symbol)
 2. **Check your instance URL**: Verify the instance domain is correct
-3. **Verify your BookWyrm profile is public**: The plugin can only access public information
-4. **Check your internet connection**: The plugin needs to connect to your BookWyrm instance
-5. **Try a different instance**: If you're using a custom BookWyrm instance, make sure it's accessible and supports the public API endpoints
+3. **Check your internet connection**: The plugin needs to connect to your BookWyrm instance
+4. **Try a different instance**: If you're using a custom BookWyrm instance, make sure it's accessible and supports the public API endpoints
+
+#### Shelf Is Not Publicly Available
+
+If you see "This shelf is not publicly available":
+
+1. **Check the shelf privacy**: The plugin can only display public shelves
+2. **Check a custom shelf URL**: Make sure the pasted URL is a public BookWyrm shelf
+3. **Check the shelf identifier**: A missing shelf and a private shelf both appear unavailable
 
 #### No Books Are Displayed
 
