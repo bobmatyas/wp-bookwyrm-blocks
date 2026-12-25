@@ -18,7 +18,8 @@
 }
 
 .bookwyrm-book-title cite {
-	font-weight: bold;
+	font-style: normal;
+	font-weight: var(--wp--preset--font-weight--semi-bold, var(--wp--custom--font-weight--semi-bold, 600));
 	font-size: var(--wp--preset--font-size--medium, 1.125rem);
 }
 
