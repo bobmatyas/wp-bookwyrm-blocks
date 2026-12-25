@@ -23,6 +23,12 @@
 
 .bookwyrm-book-title cite {
 	font-weight: bold;
+	font-size: var(--wp--preset--font-size--medium, 1.125rem);
+}
+
+.bookwyrm-book-author {
+	display: block;
+	font-size: var(--wp--preset--font-size--small, 0.875rem);
 }
 
 @media screen and (min-width: 451px) {

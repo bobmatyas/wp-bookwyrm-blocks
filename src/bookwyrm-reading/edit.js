@@ -140,8 +140,9 @@ export default function Edit( { attributes, setAttributes } )  {
 							<div className="bookwyrm-book-cover bookwyrm-book-cover-editor" />
 						) }
 						<p className="bookwyrm-book-title">
-							<cite>Test Book Title</cite><br /> 
-							by Example Author</p>
+							<cite>Test Book Title</cite>
+							<span className="bookwyrm-book-author">by Example Author</span>
+						</p>
 					</div>
 					<div className="book">
 						{ selectedPlaceholder ? (
@@ -157,8 +158,9 @@ export default function Edit( { attributes, setAttributes } )  {
 							<div className="bookwyrm-book-cover bookwyrm-book-cover-editor" />
 						) }
 						<p className="bookwyrm-book-title">
-							<cite>Test Book Title</cite><br /> 
-							by Example Author</p>
+							<cite>Test Book Title</cite>
+							<span className="bookwyrm-book-author">by Example Author</span>
+						</p>
 					</div>	
 					<div className="book">
 						{ selectedPlaceholder ? (
@@ -174,8 +176,9 @@ export default function Edit( { attributes, setAttributes } )  {
 							<div className="bookwyrm-book-cover bookwyrm-book-cover-editor" />
 						) }
 						<p className="bookwyrm-book-title">
-							<cite>Test Book Title</cite><br /> 
-							by Example Author</p>
+							<cite>Test Book Title</cite>
+							<span className="bookwyrm-book-author">by Example Author</span>
+						</p>
 					</div>	
 					
 				</div>

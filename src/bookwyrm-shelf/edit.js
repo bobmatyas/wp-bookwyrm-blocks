@@ -231,8 +231,9 @@ export default function Edit( { attributes, setAttributes } ) {
 							) }
 							<p className="bookwyrm-book-title">
 								<cite>Test Book Title</cite>
-								<br />
-								by Example Author
+								<span className="bookwyrm-book-author">
+									by Example Author
+								</span>
 							</p>
 						</div>
 					) ) }

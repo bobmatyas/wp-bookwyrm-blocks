@@ -314,7 +314,7 @@ function blocks_for_bookwyrm_render_shelf_block( $attributes, $forced_shelf = ''
 					<p class="bookwyrm-book-title">
 						<cite><?php echo esc_html( $book_title ); ?></cite>
 						<?php if ( $author_label ) : ?>
-							<br><?php echo esc_html( $author_label ); ?>
+							<span class="bookwyrm-book-author"><?php echo esc_html( $author_label ); ?></span>
 						<?php endif; ?>
 					</p>
 				</div>
