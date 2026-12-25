@@ -3,10 +3,16 @@
   "apiVersion": 3,
   "name": "bookwyrm-blocks/bookwyrm-shelf-block",
   "version": "0.1.0",
-  "title": "BookWyrm Shelf",
+  "title": "BookWyrm - Display Shelf",
   "category": "widgets",
   "icon": "book",
   "description": "Lists books from a BookWyrm shelf, including default and custom shelves.",
+  "keywords": [
+    "bookwyrm",
+    "shelf",
+    "reading",
+    "books"
+  ],
   "example": {},
   "attributes": {
     "bookwyrmUserName": {

@@ -8,11 +8,11 @@ Stable Tag: 1.0.9
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
-Add a block for displaying BookWyrm shelves, including default and custom shelves
+Add a Display Shelf block for BookWyrm shelves, including default and custom shelves
 
 == Description ==
 
-This plugin adds a BookWyrm Shelf block to pull data from BookWyrm and display it on your WordPress site.
+This plugin adds a BookWyrm - Display Shelf block to pull data from BookWyrm and display it on your WordPress site.
 
 The block can show these default shelves:
 
@@ -39,7 +39,7 @@ To display book covers, the plugin first downloads the cover image from the URL 
 
 This plugin provides 3 blocks.
 
-- BookWyrm Shelf: Lists books from a BookWyrm shelf, including Currently Reading, Read, To Read, Stopped Reading, and custom shelves.
+- BookWyrm - Display Shelf: Lists books from a BookWyrm shelf, including Currently Reading, Read, To Read, Stopped Reading, and custom shelves.
 - BookWyrm - Recently Read: Lists recently read books from a BookWyrm instance. Kept for existing pages and hidden from the block inserter.
 - BookWyrm - Currently Reading: Lists currently reading books from a BookWyrm instance. Kept for existing pages and hidden from the block inserter.
 
@@ -66,7 +66,7 @@ directory take precedence. For example, `/assets/screenshot-1.png` would win ove
 == Changelog ==
 
 = 1.0.9 =
-* Add the BookWyrm Shelf block for default and custom shelves.
+* Add the BookWyrm - Display Shelf block for default and custom shelves.
 * Keep the earlier Recently Read and Currently Reading blocks working for existing pages.
 * Store BookWyrm cover images locally in the WordPress uploads directory.
 

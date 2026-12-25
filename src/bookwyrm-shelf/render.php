@@ -1,6 +1,6 @@
 <?php
 /**
- * Render callback for the BookWyrm Shelf block.
+ * Render callback for the BookWyrm Display Shelf block.
  *
  * @package Blocks_For_Bookwyrm
  */

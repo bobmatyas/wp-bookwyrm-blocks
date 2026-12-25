@@ -7,7 +7,7 @@ Blocks for BookWyrm is a WordPress plugin that adds a shelf block to your site's
 ### What This Plugin Does
 
 The plugin provides one block:
-- **BookWyrm Shelf**: Displays books from a BookWyrm shelf
+- **BookWyrm - Display Shelf**: Displays books from a BookWyrm shelf
 
 The block can show the default shelves **Currently Reading**, **Read**, **To Read**, and **Stopped Reading**. It can also display a custom shelf when you paste the public shelf URL.
 
@@ -32,9 +32,9 @@ Alternatively, if you've downloaded the plugin manually:
 
 #### Step 2: Verify Installation
 
-After activation, you should see the **BookWyrm Shelf** block in the block editor. Shelf variations such as **Currently Reading** and **Read** also appear when you search for BookWyrm.
+After activation, you should see the **BookWyrm - Display Shelf** block in the block editor.
 
-These blocks appear in the **Widgets** category when you search for blocks in the editor.
+This block appears in the **Widgets** category when you search for blocks in the editor.
 
 ---
 
@@ -45,7 +45,7 @@ These blocks appear in the **Widgets** category when you search for blocks in th
 1. **Open the Block Editor**: Edit any page or post, or create a new one
 2. **Add a Block**: Click the **+** button or type `/` to search for blocks
 3. **Search for BookWyrm**: Type "BookWyrm" in the search box
-4. **Select a Block**: Choose **BookWyrm Shelf**, or one of the shelf variations such as Currently Reading or Read
+4. **Select a Block**: Choose **BookWyrm - Display Shelf**
 
 ### Configuring the Block
 
@@ -167,7 +167,7 @@ The plugin should work with any BookWyrm instance, though it has been primarily 
 
 ## Tips and Best Practices
 
-1. **Use more than one shelf**: Add multiple BookWyrm Shelf blocks to show currently reading, read, or a custom shelf on the same page
+1. **Use more than one shelf**: Add multiple BookWyrm - Display Shelf blocks to show currently reading, read, or a custom shelf on the same page
 2. **Styling**: The blocks come with default styling, but you can customize their appearance using your theme's CSS or WordPress's block styling options
 3. **Keep it updated**: Make sure to keep the plugin updated to the latest version for bug fixes and improvements
 

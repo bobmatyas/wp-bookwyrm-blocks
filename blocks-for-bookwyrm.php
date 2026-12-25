@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Blocks for BookWyrm
  * Plugin URI:        https://bobmatyas.com/plugins/blocks-for-bookwyrm/
- * Description:       Add a block for displaying BookWyrm shelves, including currently reading, read, to read, stopped reading, and custom shelves.
+ * Description:       Add a Display Shelf block for BookWyrm shelves, including currently reading, read, to read, stopped reading, and custom shelves.
  * Requires at least: 7.0
  * Requires PHP:      8.2
  * Version:           1.0.9
