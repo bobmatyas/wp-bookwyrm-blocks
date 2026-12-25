@@ -1,0 +1,325 @@
+<?php
+/**
+ * Shelf helpers for Blocks for BookWyrm.
+ *
+ * @package Blocks_For_Bookwyrm
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Default BookWyrm shelf identifiers and labels.
+ *
+ * @return array<string,string>
+ */
+function blocks_for_bookwyrm_get_default_shelves() {
+	return array(
+		'reading'          => 'Currently Reading',
+		'read'             => 'Read',
+		'to-read'          => 'To Read',
+		'stopped-reading'  => 'Stopped Reading',
+	);
+}
+
+/**
+ * Normalize a BookWyrm instance host.
+ *
+ * @param string $instance Instance URL or host.
+ * @return string Normalized host, or empty string if invalid.
+ */
+function blocks_for_bookwyrm_normalize_instance( $instance ) {
+	$instance = preg_replace( '/(http(s)?:\/\/)|(\/+$)/', '', (string) $instance );
+	$instance = preg_replace( '/\/+/', '/', $instance );
+	$instance = trim( $instance, '/' );
+
+	if ( empty( $instance ) || false !== strpos( $instance, '/' ) ) {
+		return '';
+	}
+
+	return strtolower( $instance );
+}
+
+/**
+ * Sanitize a BookWyrm shelf identifier.
+ *
+ * @param string $shelf Shelf identifier.
+ * @return string Sanitized identifier, or empty string if invalid.
+ */
+function blocks_for_bookwyrm_sanitize_shelf_identifier( $shelf ) {
+	$shelf = strtolower( trim( (string) $shelf ) );
+	$shelf = preg_replace( '/\.json$/', '', $shelf );
+
+	if ( ! preg_match( '/^[a-z0-9_-]+$/', $shelf ) ) {
+		return '';
+	}
+
+	return $shelf;
+}
+
+/**
+ * Parse a pasted BookWyrm shelf URL into instance, username, and shelf.
+ *
+ * Accepts public shelf URLs with or without a trailing slash or .json suffix.
+ *
+ * @param string $url Shelf URL or identifier.
+ * @return array{instance:string,username:string,shelf:string}|false
+ */
+function blocks_for_bookwyrm_parse_shelf_url( $url ) {
+	$url = trim( (string) $url );
+	if ( '' === $url ) {
+		return false;
+	}
+
+	if ( ! preg_match( '#^https?://#i', $url ) ) {
+		$url = 'https://' . ltrim( $url, '/' );
+	}
+
+	$parts = wp_parse_url( $url );
+	if ( empty( $parts['host'] ) || empty( $parts['path'] ) ) {
+		return false;
+	}
+
+	if ( ! preg_match( '#/user/([^/]+)/(?:books|shelf)/([^/]+)/?$#', $parts['path'], $matches ) ) {
+		return false;
+	}
+
+	$username = rawurldecode( $matches[1] );
+	$shelf    = blocks_for_bookwyrm_sanitize_shelf_identifier( $matches[2] );
+	$instance = blocks_for_bookwyrm_normalize_instance( $parts['host'] );
+
+	if ( empty( $username ) || empty( $shelf ) || empty( $instance ) ) {
+		return false;
+	}
+
+	return array(
+		'instance' => $instance,
+		'username' => $username,
+		'shelf'    => $shelf,
+	);
+}
+
+/**
+ * Build a BookWyrm shelf JSON URL.
+ *
+ * @param string $instance Instance host.
+ * @param string $username BookWyrm username.
+ * @param string $shelf    Shelf identifier.
+ * @return string JSON URL, or empty string if inputs are invalid.
+ */
+function blocks_for_bookwyrm_get_shelf_json_url( $instance, $username, $shelf ) {
+	$instance = blocks_for_bookwyrm_normalize_instance( $instance );
+	$shelf    = blocks_for_bookwyrm_sanitize_shelf_identifier( $shelf );
+	$username = trim( (string) $username );
+
+	if ( empty( $instance ) || empty( $username ) || empty( $shelf ) ) {
+		return '';
+	}
+
+	return 'https://' . $instance . '/user/' . rawurlencode( $username ) . '/shelf/' . rawurlencode( $shelf ) . '.json?page=1';
+}
+
+/**
+ * Resolve shelf request details from block attributes.
+ *
+ * @param array  $attributes Block attributes.
+ * @param string $forced_shelf Optional shelf identifier for legacy blocks.
+ * @return array{instance:string,username:string,shelf:string,url:string}|false
+ */
+function blocks_for_bookwyrm_resolve_shelf_request( $attributes, $forced_shelf = '' ) {
+	$username   = isset( $attributes['bookwyrmUserName'] ) ? trim( (string) $attributes['bookwyrmUserName'] ) : '';
+	$instance   = isset( $attributes['bookwyrmInstance'] ) ? (string) $attributes['bookwyrmInstance'] : '';
+	$shelf_type = isset( $attributes['shelfType'] ) ? (string) $attributes['shelfType'] : 'reading';
+	$custom_url = isset( $attributes['customShelfUrl'] ) ? (string) $attributes['customShelfUrl'] : '';
+
+	if ( ! empty( $forced_shelf ) ) {
+		$shelf_type = $forced_shelf;
+	}
+
+	if ( 'custom' === $shelf_type ) {
+		$parsed = blocks_for_bookwyrm_parse_shelf_url( $custom_url );
+		if ( ! $parsed ) {
+			$shelf = blocks_for_bookwyrm_sanitize_shelf_identifier( $custom_url );
+			if ( empty( $shelf ) || empty( $username ) || empty( $instance ) ) {
+				return false;
+			}
+			$parsed = array(
+				'instance' => blocks_for_bookwyrm_normalize_instance( $instance ),
+				'username' => $username,
+				'shelf'    => $shelf,
+			);
+		}
+	} else {
+		$default_shelves = blocks_for_bookwyrm_get_default_shelves();
+		if ( ! isset( $default_shelves[ $shelf_type ] ) ) {
+			return false;
+		}
+		$parsed = array(
+			'instance' => blocks_for_bookwyrm_normalize_instance( $instance ),
+			'username' => $username,
+			'shelf'    => $shelf_type,
+		);
+	}
+
+	$url = blocks_for_bookwyrm_get_shelf_json_url( $parsed['instance'], $parsed['username'], $parsed['shelf'] );
+	if ( empty( $url ) ) {
+		return false;
+	}
+
+	$parsed['url'] = $url;
+	return $parsed;
+}
+
+/**
+ * Fetch a BookWyrm shelf JSON payload.
+ *
+ * @param string $url Shelf JSON URL.
+ * @return array|false Decoded shelf data, or false on failure.
+ */
+function blocks_for_bookwyrm_fetch_shelf( $url ) {
+	$response = wp_remote_get(
+		$url,
+		array(
+			'timeout'   => 15,
+			'sslverify' => true,
+			'headers'   => array(
+				'Accept' => 'application/json',
+			),
+		)
+	);
+
+	if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+		return false;
+	}
+
+	$data = json_decode( wp_remote_retrieve_body( $response ), true );
+	if ( ! isset( $data['orderedItems'] ) || ! is_array( $data['orderedItems'] ) ) {
+		return false;
+	}
+
+	return $data;
+}
+
+/**
+ * Get an ISBN from BookWyrm book data.
+ *
+ * @param array $book Book data.
+ * @return string ISBN, or empty string.
+ */
+function blocks_for_bookwyrm_get_book_isbn( $book ) {
+	if ( ! empty( $book['isbn13'] ) ) {
+		return (string) $book['isbn13'];
+	}
+	if ( ! empty( $book['isbn10'] ) ) {
+		return (string) $book['isbn10'];
+	}
+	if ( ! empty( $book['isbn'] ) ) {
+		return (string) $book['isbn'];
+	}
+	return '';
+}
+
+/**
+ * Get an author label from cover metadata or the BookWyrm author endpoint.
+ *
+ * @param array $book Book data.
+ * @return string Author label with "by " prefix, or empty string.
+ */
+function blocks_for_bookwyrm_get_book_author_label( $book ) {
+	if ( ! empty( $book['cover']['name'] ) ) {
+		$author_name = preg_match( '/^[^:]+/', $book['cover']['name'], $matches ) ? $matches[0] : '';
+		if ( $author_name ) {
+			return 'by ' . $author_name;
+		}
+	}
+
+	$author_url = isset( $book['authors'][0] ) ? $book['authors'][0] : '';
+	if ( empty( $author_url ) ) {
+		return '';
+	}
+
+	$author_url = rtrim( $author_url, '/' );
+	if ( substr( $author_url, -5 ) !== '.json' ) {
+		$author_url .= '.json';
+	}
+
+	$response = wp_remote_get(
+		$author_url,
+		array(
+			'timeout'   => 10,
+			'sslverify' => true,
+			'headers'   => array(
+				'Accept' => 'application/json',
+			),
+		)
+	);
+
+	if ( is_wp_error( $response ) ) {
+		return '';
+	}
+
+	$author_data = json_decode( wp_remote_retrieve_body( $response ), true );
+	if ( ! empty( $author_data['name'] ) ) {
+		return 'by ' . $author_data['name'];
+	}
+
+	return '';
+}
+
+/**
+ * Render the shared feed error markup.
+ */
+function blocks_for_bookwyrm_render_feed_error() {
+	echo '<div ' . wp_kses_data( get_block_wrapper_attributes() ) . '>';
+	echo '<p style="font-weight: bold;">⚠️ Sorry, there has been an error fetching the feed.</p>';
+	echo '</div>';
+}
+
+/**
+ * Render a BookWyrm shelf block.
+ *
+ * @param array  $attributes   Block attributes.
+ * @param string $forced_shelf Optional shelf identifier for legacy blocks.
+ */
+function blocks_for_bookwyrm_render_shelf_block( $attributes, $forced_shelf = '' ) {
+	$request = blocks_for_bookwyrm_resolve_shelf_request( $attributes, $forced_shelf );
+	if ( ! $request ) {
+		blocks_for_bookwyrm_render_feed_error();
+		return;
+	}
+
+	$data = blocks_for_bookwyrm_fetch_shelf( $request['url'] );
+	if ( ! $data ) {
+		blocks_for_bookwyrm_render_feed_error();
+		return;
+	}
+
+	$placeholder_type = isset( $attributes['placeholderType'] ) ? $attributes['placeholderType'] : 'svg';
+	$default_cover    = blocks_for_bookwyrm_get_default_book_cover( $placeholder_type );
+	?>
+	<div <?php echo wp_kses_data( get_block_wrapper_attributes() ); ?> data-user="<?php echo esc_attr( $request['username'] ); ?>" data-instance="<?php echo esc_attr( $request['instance'] ); ?>" data-shelf="<?php echo esc_attr( $request['shelf'] ); ?>">
+		<div class="shelf--list read--list">
+			<?php foreach ( $data['orderedItems'] as $book ) : ?>
+				<?php
+				$isbn         = blocks_for_bookwyrm_get_book_isbn( $book );
+				$cover_alt    = ! empty( $book['cover']['name'] ) ? $book['cover']['name'] : ( isset( $book['title'] ) ? $book['title'] : '' );
+				$book_title   = isset( $book['title'] ) ? $book['title'] : '';
+				$author_label = blocks_for_bookwyrm_get_book_author_label( $book );
+				$cover_url    = blocks_for_bookwyrm_resolve_book_cover( $book, $isbn, $default_cover );
+				$book_id      = ! empty( $isbn ) ? $isbn : 'no-isbn-' . uniqid();
+				?>
+				<div class="book book-<?php echo esc_attr( $book_id ); ?>">
+					<img src="<?php echo esc_url( $cover_url ); ?>" width="150" height="225" alt="<?php echo esc_attr( $cover_alt ); ?>" loading="lazy" class="bookwyrm-book-cover" data-default-cover="<?php echo esc_attr( $default_cover ); ?>" onload="if(this.naturalWidth === 1 && this.naturalHeight === 1) { this.src = this.dataset.defaultCover; }" onerror="this.onerror=null; this.src='<?php echo esc_js( $default_cover ); ?>';">
+					<p class="bookwyrm-book-title">
+						<cite><?php echo esc_html( $book_title ); ?></cite>
+						<?php if ( $author_label ) : ?>
+							<br><?php echo esc_html( $author_label ); ?>
+						<?php endif; ?>
+					</p>
+				</div>
+			<?php endforeach; ?>
+		</div>
+	</div>
+	<?php
+}

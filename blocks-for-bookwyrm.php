@@ -2,10 +2,10 @@
 /**
  * Plugin Name:       Blocks for BookWyrm
  * Plugin URI:        https://bobmatyas.com/plugins/blocks-for-bookwyrm/
- * Description:       Add blocks for pulling currently reading and recently read books from BookWyrm instances.
+ * Description:       Add a block for displaying BookWyrm shelves, including currently reading, read, to read, stopped reading, and custom shelves.
  * Requires at least: 7.0
  * Requires PHP:      8.2
- * Version:           1.0.8
+ * Version:           1.0.9
  * Author URI:        https://bobmatyas.com
  * Author:            Bob Matyas
  * License:           GPL-2.0-or-later
@@ -20,6 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/includes/covers.php';
+require_once __DIR__ . '/includes/shelf.php';
 
 /**
  * Registers the block using the metadata loaded from the `block.json` file.
@@ -29,6 +30,7 @@ require_once __DIR__ . '/includes/covers.php';
  * @see https://developer.wordpress.org/reference/functions/register_block_type/
  */
 function blocks_for_bookwyrm_register_blocks() {
+	register_block_type( __DIR__ . '/build/bookwyrm-shelf' );
 	register_block_type( __DIR__ . '/build/bookwyrm-read' );
 	register_block_type( __DIR__ . '/build/bookwyrm-reading' );
 }

@@ -21,7 +21,8 @@
     }
   },
   "supports": {
-    "html": false
+    "html": false,
+    "inserter": false
   },
   "textdomain": "bookwyrm-blocks",
   "editorScript": "file:./index.js",
