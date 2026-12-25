@@ -21,13 +21,13 @@ This plugin adds two blocks to pull data from BookWyrm and to display it on your
 
 This plugin makes API calls to the user-configued [BookWyrm](https://joinbookwyrm.com/) instance. It sends the user-configured username to:
 
-- Retrieve a list of recently read or currently reading books (including author name, book title, and book ISBN).
+- Retrieve a list of recently read or currently reading books (including author name, book title, book ISBN, and cover URL).
 
 It relies on public endpoints and only displays already public information. 
 
 Each BookWyrm instance configures its own privacy policy based on [the BookWyrm software's privacy controls](https://docs.joinbookwyrm.com/privacy-controls.html). This is [the Privacy Policy for the BookWyrm.social instance](https://bookwyrm.social/privacy).
 
-To display book covers, the plugin calls [the OpenLibrary.org API](https://openlibrary.org/developers/api). The only data sent to OpenLibrary is an ISBN. No user information is sent. As a project of Archive.org, OpenLibrary.org's API is governed by the Archive.org [Terms of Service and Privacy Policy](https://archive.org/about/terms).
+To display book covers, the plugin first downloads the cover image from the URL provided by BookWyrm and stores it in the WordPress uploads directory. Later page loads use that local file. If BookWyrm does not provide a cover, the plugin falls back to [the OpenLibrary.org API](https://openlibrary.org/developers/api). The only data sent to OpenLibrary is an ISBN. No user information is sent. As a project of Archive.org, OpenLibrary.org's API is governed by the Archive.org [Terms of Service and Privacy Policy](https://archive.org/about/terms).
 
 == Installation ==
 
