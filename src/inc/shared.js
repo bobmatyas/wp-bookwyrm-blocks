@@ -54,7 +54,7 @@ export function parseShelfUrl( url ) {
 		}
 
 		return {
-			instance: parsed.hostname.toLowerCase(),
+			instance: parsed.host.toLowerCase(),
 			username: decodeURIComponent( match[ 1 ] ),
 			shelf,
 		};
