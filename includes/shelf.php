@@ -87,7 +87,7 @@ function blocks_for_bookwyrm_parse_shelf_url( $url ) {
 
 	$username = rawurldecode( $matches[1] );
 	$shelf    = blocks_for_bookwyrm_sanitize_shelf_identifier( $matches[2] );
-	$instance = blocks_for_bookwyrm_normalize_instance( $parts['host'] );
+	$instance = blocks_for_bookwyrm_normalize_instance( $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' ) );
 
 	if ( empty( $username ) || empty( $shelf ) || empty( $instance ) ) {
 		return false;
