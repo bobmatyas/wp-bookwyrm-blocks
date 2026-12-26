@@ -4,7 +4,7 @@ Tags: blocks, books, bookwyrm
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable Tag: 1.1
+Stable Tag: 1.1.1
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -64,6 +64,9 @@ directory take precedence. For example, `/assets/screenshot-1.png` would win ove
 2. This is the second screen shot
 
 == Changelog ==
+
+= 1.1.1 =
+* Stop writing the BookWyrm username and other shelf details into the public page HTML.
 
 = 1.1 =
 * Requires WordPress 7.1.
