@@ -25,7 +25,7 @@ It can also display a custom shelf. Paste the public shelf URL in the block sett
 
 === External Services ===
 
-This plugin makes API calls to the user-configued [BookWyrm](https://joinbookwyrm.com/) instance. It sends the user-configured username, or the username from a pasted custom shelf URL, to:
+This plugin makes API calls to the user-configured [BookWyrm](https://joinbookwyrm.com/) instance. It sends the user-configured username, or the username from a pasted custom shelf URL, to:
 
 - Retrieve a list of books from the selected shelf (including author name, book title, book ISBN, and cover URL).
 

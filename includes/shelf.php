@@ -121,6 +121,143 @@ function blocks_for_bookwyrm_get_shelf_json_url( $instance, $username, $shelf ) 
 }
 
 /**
+ * Whether an IP address is a public destination.
+ *
+ * @param string $ip IP address.
+ * @return bool
+ */
+function blocks_for_bookwyrm_is_public_ip( $ip ) {
+	$ip = trim( (string) $ip, '[]' );
+
+	if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) ) {
+		if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
+			return false;
+		}
+
+		$parts = array_map( 'intval', explode( '.', $ip ) );
+		if ( 100 === $parts[0] && $parts[1] >= 64 && $parts[1] <= 127 ) {
+			return false;
+		}
+		if ( 198 === $parts[0] && ( 18 === $parts[1] || 19 === $parts[1] ) ) {
+			return false;
+		}
+
+		return true;
+	}
+
+	if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ) {
+		return (bool) filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
+	}
+
+	return false;
+}
+
+/**
+ * Whether a URL is an HTTP(S) destination on a public host.
+ *
+ * Custom ports are allowed. Loopback, private, link-local, and other reserved
+ * addresses are rejected.
+ *
+ * @param string $url Request URL.
+ * @return bool
+ */
+function blocks_for_bookwyrm_is_public_http_url( $url ) {
+	$url = esc_url_raw( (string) $url );
+	if ( '' === $url ) {
+		return false;
+	}
+
+	$parts = wp_parse_url( $url );
+	if ( empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
+		return false;
+	}
+
+	$scheme = strtolower( $parts['scheme'] );
+	if ( 'http' !== $scheme && 'https' !== $scheme ) {
+		return false;
+	}
+
+	if ( isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
+		return false;
+	}
+
+	$host = strtolower( trim( $parts['host'], '[]' ) );
+	if ( '' === $host || 'localhost' === $host || str_ends_with( $host, '.localhost' ) ) {
+		return false;
+	}
+
+	if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
+		return blocks_for_bookwyrm_is_public_ip( $host );
+	}
+
+	$ips = array();
+	$ipv4 = gethostbynamel( $host );
+	if ( is_array( $ipv4 ) ) {
+		$ips = array_merge( $ips, $ipv4 );
+	}
+
+	if ( function_exists( 'dns_get_record' ) ) {
+		$aaaa = dns_get_record( $host, DNS_AAAA );
+		if ( is_array( $aaaa ) ) {
+			foreach ( $aaaa as $record ) {
+				if ( ! empty( $record['ipv6'] ) ) {
+					$ips[] = $record['ipv6'];
+				}
+			}
+		}
+	}
+
+	if ( empty( $ips ) ) {
+		return false;
+	}
+
+	foreach ( $ips as $ip ) {
+		if ( ! blocks_for_bookwyrm_is_public_ip( $ip ) ) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
+/**
+ * GET a public HTTP(S) URL and validate every redirect destination.
+ *
+ * @param string $url  Request URL.
+ * @param array  $args Request arguments.
+ * @return array|WP_Error Response or error.
+ */
+function blocks_for_bookwyrm_remote_get( $url, $args = array() ) {
+	$redirects = isset( $args['redirection'] ) ? (int) $args['redirection'] : 5;
+	$args['redirection'] = 0;
+
+	for ( $i = 0; $i <= $redirects; $i++ ) {
+		if ( ! blocks_for_bookwyrm_is_public_http_url( $url ) ) {
+			return new WP_Error( 'bookwyrm_unsafe_url', 'The request URL is not a public HTTP destination.' );
+		}
+
+		$response = wp_remote_get( $url, $args );
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		$code = (int) wp_remote_retrieve_response_code( $response );
+		if ( $code < 300 || $code > 399 ) {
+			return $response;
+		}
+
+		$location = wp_remote_retrieve_header( $response, 'location' );
+		if ( empty( $location ) || ! is_string( $location ) ) {
+			return $response;
+		}
+
+		$url = WP_Http::make_absolute_url( $location, $url );
+	}
+
+	return new WP_Error( 'bookwyrm_too_many_redirects', 'The request exceeded the redirect limit.' );
+}
+
+/**
  * Resolve shelf request details from block attributes.
  *
  * @param array  $attributes Block attributes.
@@ -178,7 +315,7 @@ function blocks_for_bookwyrm_resolve_shelf_request( $attributes, $forced_shelf =
  * @return array{status:string,data?:array} Fetch result with status ok, unavailable, or error.
  */
 function blocks_for_bookwyrm_fetch_shelf( $url ) {
-	$response = wp_remote_get(
+	$response = blocks_for_bookwyrm_remote_get(
 		$url,
 		array(
 			'timeout'   => 15,
@@ -256,7 +393,7 @@ function blocks_for_bookwyrm_get_book_author_label( $book ) {
 		$author_url .= '.json';
 	}
 
-	$response = wp_remote_get(
+	$response = blocks_for_bookwyrm_remote_get(
 		$author_url,
 		array(
 			'timeout'   => 10,

@@ -110,7 +110,7 @@ function blocks_for_bookwyrm_cache_cover( $remote_url ) {
 		return $cached_url;
 	}
 
-	$response = wp_remote_get(
+	$response = wp_safe_remote_get(
 		$remote_url,
 		array(
 			'timeout'     => 15,

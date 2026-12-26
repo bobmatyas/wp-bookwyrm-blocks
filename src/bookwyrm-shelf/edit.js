@@ -61,7 +61,7 @@ export default function Edit( { attributes, setAttributes } ) {
 	const parsedCustomShelf = parseShelfUrl( customShelfUrl );
 	const isCustom = shelfType === 'custom';
 	const isConfigured = isCustom
-		? Boolean( parsedCustomShelf || ( customShelfUrl && bookwyrmUserName && bookwyrmInstance ) )
+		? Boolean( parsedCustomShelf )
 		: Boolean( bookwyrmUserName && bookwyrmInstance );
 	const shelfLabel = getShelfLabel( shelfType, parsedCustomShelf );
 

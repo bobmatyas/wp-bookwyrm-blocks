@@ -6,8 +6,10 @@ Blocks for BookWyrm is a WordPress plugin that adds a shelf block to your site's
 
 ### What This Plugin Does
 
-The plugin provides one block:
+The plugin provides one block for new pages, plus two legacy blocks kept for existing pages:
 - **BookWyrm - Display Shelf**: Displays books from a BookWyrm shelf
+- **BookWyrm - Recently Read**: Kept for existing pages and hidden from the block inserter
+- **BookWyrm - Currently Reading**: Kept for existing pages and hidden from the block inserter
 
 The block can show the default shelves **Currently Reading**, **Read**, **To Read**, and **Stopped Reading**. It can also display a custom shelf when you paste the public shelf URL.
 
