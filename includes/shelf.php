@@ -328,7 +328,7 @@ function blocks_for_bookwyrm_render_shelf_block( $attributes, $forced_shelf = ''
 	$placeholder_type = isset( $attributes['placeholderType'] ) ? $attributes['placeholderType'] : 'svg';
 	$default_cover    = blocks_for_bookwyrm_get_default_book_cover( $placeholder_type );
 	?>
-	<div <?php echo wp_kses_data( get_block_wrapper_attributes() ); ?> data-user="<?php echo esc_attr( $request['username'] ); ?>" data-instance="<?php echo esc_attr( $request['instance'] ); ?>" data-shelf="<?php echo esc_attr( $request['shelf'] ); ?>">
+	<div <?php echo wp_kses_data( get_block_wrapper_attributes() ); ?>>
 		<div class="shelf--list read--list">
 			<?php foreach ( $data['orderedItems'] as $book ) : ?>
 				<?php
