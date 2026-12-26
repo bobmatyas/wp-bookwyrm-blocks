@@ -96,7 +96,7 @@ function blocks_for_bookwyrm_get_cover_extension( $mime_type ) {
  */
 function blocks_for_bookwyrm_cache_cover( $remote_url ) {
 	$remote_url = esc_url_raw( $remote_url );
-	if ( empty( $remote_url ) || ! wp_http_validate_url( $remote_url ) ) {
+	if ( empty( $remote_url ) ) {
 		return '';
 	}
 
