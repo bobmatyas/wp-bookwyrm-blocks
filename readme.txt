@@ -1,33 +1,47 @@
 === Blocks for BookWyrm ===
 Contributors: lastsplash
 Tags: blocks, books, bookwyrm
-Requires at least: 7.0
+Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable Tag: 1.0.8
+Stable Tag: 1.1
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
-Adds two blocks for pulling currently reading and past read books from BookWyrm
+Add a Display Shelf block for BookWyrm shelves, including default and custom shelves
 
 == Description ==
 
-This plugin adds two blocks to pull data from BookWyrm and to display it on your WordPress site:
+This plugin adds a BookWyrm - Display Shelf block to pull data from BookWyrm and display it on your WordPress site.
 
-- Recently Read books
-- Currently Reading books
+The block can show these default shelves:
+
+- Currently Reading
+- Read
+- To Read
+- Stopped Reading
+
+It can also display a custom shelf. Paste the public shelf URL in the block settings; the plugin adds the `.json` extension when it requests the feed.
 
 === External Services ===
 
-This plugin makes API calls to the user-configued [BookWyrm](https://joinbookwyrm.com/) instance. It sends the user-configured username to:
+This plugin makes API calls to the user-configured [BookWyrm](https://joinbookwyrm.com/) instance. It sends the user-configured username, or the username from a pasted custom shelf URL, to:
 
-- Retrieve a list of recently read or currently reading books (including author name, book title, and book ISBN).
+- Retrieve a list of books from the selected shelf (including author name, book title, book ISBN, and cover URL).
 
 It relies on public endpoints and only displays already public information. 
 
 Each BookWyrm instance configures its own privacy policy based on [the BookWyrm software's privacy controls](https://docs.joinbookwyrm.com/privacy-controls.html). This is [the Privacy Policy for the BookWyrm.social instance](https://bookwyrm.social/privacy).
 
-To display book covers, the plugin calls [the OpenLibrary.org API](https://openlibrary.org/developers/api). The only data sent to OpenLibrary is an ISBN. No user information is sent. As a project of Archive.org, OpenLibrary.org's API is governed by the Archive.org [Terms of Service and Privacy Policy](https://archive.org/about/terms).
+To display book covers, the plugin first downloads the cover image from the URL provided by BookWyrm and stores it in the WordPress uploads directory. Later page loads use that local file. If BookWyrm does not provide a cover, the plugin falls back to [the OpenLibrary.org API](https://openlibrary.org/developers/api). The only data sent to OpenLibrary is an ISBN. No user information is sent. As a project of Archive.org, OpenLibrary.org's API is governed by the Archive.org [Terms of Service and Privacy Policy](https://archive.org/about/terms).
+
+== Blocks ==
+
+This plugin provides 3 blocks.
+
+- BookWyrm - Display Shelf: Lists books from a BookWyrm shelf, including Currently Reading, Read, To Read, Stopped Reading, and custom shelves.
+- BookWyrm - Recently Read: Lists recently read books from a BookWyrm instance. Kept for existing pages and hidden from the block inserter.
+- BookWyrm - Currently Reading: Lists currently reading books from a BookWyrm instance. Kept for existing pages and hidden from the block inserter.
 
 == Installation ==
 
@@ -50,6 +64,17 @@ directory take precedence. For example, `/assets/screenshot-1.png` would win ove
 2. This is the second screen shot
 
 == Changelog ==
+
+= 1.1 =
+* Requires WordPress 7.1.
+* Add the BookWyrm - Display Shelf block for default and custom shelves.
+* Keep the earlier Recently Read and Currently Reading blocks working for existing pages.
+* Store BookWyrm cover images locally in the WordPress uploads directory.
+* Display book titles as they come from BookWyrm, without capitalizing them.
+* Use the theme Medium font size for book titles and Small for authors.
+* Remove the fixed line height from book titles so they follow the theme.
+* Display book titles upright, using the theme semi-bold weight with a fallback.
+* Show a distinct message when a shelf is not publicly available.
 
 = 1.0.8 =
 * Tested up to WordPress 7.2.

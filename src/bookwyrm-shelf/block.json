@@ -1,0 +1,40 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "bookwyrm-blocks/bookwyrm-shelf-block",
+	"version": "0.1.0",
+	"title": "BookWyrm - Display Shelf",
+	"category": "widgets",
+	"icon": "book",
+	"description": "Lists books from a BookWyrm shelf, including default and custom shelves.",
+	"keywords": [ "bookwyrm", "shelf", "reading", "books" ],
+	"example": {},
+	"attributes": {
+		"bookwyrmUserName": {
+			"type": "string"
+		},
+		"bookwyrmInstance": {
+			"type": "string"
+		},
+		"placeholderType": {
+			"type": "string",
+			"default": "svg"
+		},
+		"shelfType": {
+			"type": "string",
+			"default": "reading"
+		},
+		"customShelfUrl": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"textdomain": "blocks-for-bookwyrm",
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

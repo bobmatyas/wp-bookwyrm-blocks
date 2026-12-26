@@ -28,3 +28,49 @@ export function configurePluginMessage ( configured ) {
 	else 
 		return `This message only appears in the editor. The block will display your books on the front-end of your site.`
 }
+
+export function parseShelfUrl( url ) {
+	if ( ! url ) {
+		return null;
+	}
+
+	let normalized = url.trim();
+	if ( ! /^https?:\/\//i.test( normalized ) ) {
+		normalized = `https://${ normalized.replace( /^\/+/, '' ) }`;
+	}
+
+	try {
+		const parsed = new URL( normalized );
+		const match = parsed.pathname.match(
+			/\/user\/([^/]+)\/(?:books|shelf)\/([^/]+)\/?$/
+		);
+		if ( ! match ) {
+			return null;
+		}
+
+		const shelf = match[ 2 ].replace( /\.json$/i, '' ).toLowerCase();
+		if ( ! /^[a-z0-9_-]+$/.test( shelf ) ) {
+			return null;
+		}
+
+		return {
+			instance: parsed.host.toLowerCase(),
+			username: decodeURIComponent( match[ 1 ] ),
+			shelf,
+		};
+	} catch ( e ) {
+		return null;
+	}
+}
+
+export function getShelfLabel( shelfType, parsedCustomShelf ) {
+	const labels = {
+		reading: 'Currently Reading',
+		read: 'Read',
+		'to-read': 'To Read',
+		'stopped-reading': 'Stopped Reading',
+		custom: parsedCustomShelf?.shelf || 'Custom shelf',
+	};
+
+	return labels[ shelfType ] || 'Shelf';
+}

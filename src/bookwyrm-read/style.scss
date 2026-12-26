@@ -17,13 +17,15 @@
 	width: 150px;
 }
 
-.bookwyrm-book-title {
-	line-height: 1.2;
+.bookwyrm-book-title cite {
+	font-style: normal;
+	font-weight: var(--wp--preset--font-weight--semi-bold, var(--wp--custom--font-weight--semi-bold, 600));
+	font-size: var(--wp--preset--font-size--medium, 1.125rem);
 }
 
-.bookwyrm-book-title cite {
-	font-weight: bold;
-	text-transform: capitalize;
+.bookwyrm-book-author {
+	display: block;
+	font-size: var(--wp--preset--font-size--small, 0.875rem);
 }
 
 @media screen and (min-width: 451px) {
