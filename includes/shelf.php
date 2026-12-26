@@ -331,12 +331,8 @@ function blocks_for_bookwyrm_fetch_shelf( $url ) {
 	}
 
 	$code = (int) wp_remote_retrieve_response_code( $response );
-	if ( 404 === $code ) {
+if ( in_array( $code, array( 401, 403, 404 ), true ) ) {
 		return array( 'status' => 'unavailable' );
-	}
-
-	if ( 200 !== $code ) {
-		return array( 'status' => 'error' );
 	}
 
 	$data = json_decode( wp_remote_retrieve_body( $response ), true );
